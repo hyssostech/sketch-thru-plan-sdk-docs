@@ -39,6 +39,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hyssostech/sketch-thru-plan-sdk-js
+          # STP-2118 stopgap: the published package, because main is already ahead
+          # of npm. Remove this ref when the 5.12 docs are cut.
+          ref: sdk-v0.6.16
           path: .stp-js
 
       # Checkout the .NET SDK source to regenerate its API reference. Public repo,
@@ -47,6 +50,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hyssostech/sketch-thru-plan-sdk-net
+          # STP-2118 stopgap: the published package, because main is already ahead
+          # of NuGet. Remove this ref when the 5.12 docs are cut.
+          ref: v0.6.0
           path: .sdk-net
 
       - uses: actions/setup-node@v4
