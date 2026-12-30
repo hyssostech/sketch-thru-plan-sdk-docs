@@ -8,6 +8,37 @@ sidebar_position: 3
 
 Release history for the `sketch-thru-plan-sdk` package.
 
+## 0.7.0
+
+**[DRAFT - lands when version 0.7.0 is published]**
+
+- Works with STP 5.9.9 and later. The saved view and naming calls need STP 5.12.1
+- **Upgrade the plugins together with the SDK.** Older plugin versions accept only SDK 0.6.x. The first versions that accept 0.7.0 are arcgis 0.1.5, googlemaps 0.1.3, leaflet 0.1.2, jmsrenderer 0.1.1, awsspeech 0.1.3, azurespeech 0.3.6 and voskspeech 0.1.2
+- **Breaking:** the values of `TaskWhat`, `TaskHow`, `TaskWhy` and `TaskROE` now match what STP sends, for example `"AMBUSH"` instead of `"ambush"`. Update any comparison that uses the old text
+- Added saved views and filters: see [Saved views and filters](../guides/saved-views.md)
+- Added naming conventions: see [Naming conventions](../guides/naming.md)
+- A method that the connected STP does not serve now fails with `StpMethodNotServedError`, which names the first STP release that serves it
+- When STP does not answer, the timeout message now names the method. It still starts with "Operation timed out"
+- Added `StpTask.roe`. Rules of engagement now arrive from STP and are sent to it; `rulesOfEngagement` is deprecated
+- Fixed the C2SIM `rulesOfEngagement` option, which STP ignored. Use `'Hold'`, `'Free'` or `'Tight'`
+- Fixed `resetCoaTaskOrg()`, which sent the wrong request
+- Fixed `disconnect()`, which left an open connection open
+
+## 0.6.16
+
+- Fixed `connect()` opening a second WebSocket when the instance was already connected. It now updates the registration in place
+
+## 0.6.15
+
+- Added 17 methods that STP already served: `advertiseViewport`, `changeTimeOut`, `getActiveScenarioDescription`, `getAllObjects`, `getDeletedObjects`, `getPoidObject`, `getScenarioTaskOrgList`, `getTaskOrgObjects`, `recognizeNow`, `resetRole`, `resetSegmentationTimeout`, `resetStpScenario`, `sendAudioCaptureState`, `sendListen`, `setAutoTasking`, `setSpeechListening`, `undoLastOp`
+- Added the events `onNewScenario`, `onSpeechDiscarded` and `onSpeechParsed`, and restored `onCoaSwitched`
+- Added `refreshSubscriptions()`, so that handlers attached after `connect()` receive events
+
+## 0.6.14
+
+- **Breaking:** symbol property values renamed: `assumedfriend` to `assumed_friend`, `suspected` to `suspect`, `armygroup` to `army_group`, and `dummy*` to `feint_dummy*`. Update any comparison that uses the old text
+- Fixed the `modifier` type, which declared `'task_force '` with a space at the end
+
 ## 0.6.13-alpha.0
 
 - Added `sendSimulatedSpeechRecognition()` method to send typed text as simulated speech recognition

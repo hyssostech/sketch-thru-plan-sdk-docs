@@ -25,6 +25,8 @@ const sidebars: SidebarsConfig = {
         'guides/task-org',
         'guides/roles',
         'guides/coas',
+        'guides/saved-views',
+        'guides/naming',
         'guides/scenarios',
         'guides/sessions',
         'guides/custom-commands',
