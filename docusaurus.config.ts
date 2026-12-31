@@ -12,10 +12,10 @@ const config: Config = {
   },
 
   url: 'https://hyssostech.github.io',
-  baseUrl: '/stp-docs/',
+  baseUrl: '/sketch-thru-plan-sdk-docs/',
 
   organizationName: 'hyssostech',
-  projectName: 'stp-docs',
+  projectName: 'sketch-thru-plan-sdk-docs',
   deploymentBranch: 'gh-pages',
   trailingSlash: false,
 
@@ -60,7 +60,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/hyssostech/stp-docs/tree/main/',
+          editUrl: 'https://github.com/hyssostech/sketch-thru-plan-sdk-docs/tree/main/',
         },
         blog: false,
         theme: {
