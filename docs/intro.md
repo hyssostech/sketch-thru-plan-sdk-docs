@@ -41,20 +41,27 @@ Plans designed in STP are executable with little additional user intervention ot
 
 ```
 ┌──────────────┐     ┌──────────────┐     ┌───────────────┐
-│  Browser App │◄───►│  STP SDK     │◄───►│  STP Engine   │
-│  (Map + UI)  │     │  (JS/TS)     │     │  (Server)     │
+│  Your App    │◄───►│  STP SDK     │◄───►│  STP Engine   │
+│  (Map + UI)  │     │ (JS/TS, .NET)│     │  (Server)     │
 └──────────────┘     └──────────────┘     └───────────────┘
        │                    │
        ▼                    ▼
  ┌────────────┐     ┌───────────────┐
  │ Map Plugin │     │ Speech Plugin │
- │ (Leaflet,  │     │ (Azure, AWS)  │
- │  Google,   │     └───────────────┘
- │  ArcGIS)   │
- └────────────┘
+ └────────────┘     └───────────────┘
 ```
 
 The SDK communicates with the STP Engine via a **connector plugin** (WebSocket by default). Map presentation and speech recognition are handled by replaceable plugins.
+
+There are two SDKs, one for JavaScript and TypeScript apps and one for .NET apps:
+
+| | JavaScript SDK | .NET SDK |
+|---|---|---|
+| **Package** | [`sketch-thru-plan-sdk`](https://www.npmjs.com/package/sketch-thru-plan-sdk) on npm | [`HyssosTech.Sdk.STP`](https://www.nuget.org/packages/HyssosTech.Sdk.STP/) on NuGet |
+| **Map plugins** | Leaflet, Google Maps, ArcGIS | Simple image map |
+| **Speech plugins** | Azure, AWS | Azure |
+| **First app** | [Getting Started](./getting-started.md) (browser) | [.NET quickstart](./getting-started-dotnet.md) |
+| **API reference** | [JavaScript API](/docs/api/) | [.NET API](/docs/category/net-api) |
 
 ## Prerequisites
 
@@ -64,7 +71,7 @@ The SDK communicates with the STP Engine via a **connector plugin** (WebSocket b
 
 ## Next Steps
 
-- [Installation](./installation) — install the SDK via npm or CDN
+- [Installation](./installation) — install the JavaScript SDK via npm or CDN, or the .NET SDK via NuGet
 - [Running the STP engine](./running-stp.md) — install the engine in Docker or on Windows, and check that it is reachable
-- [Getting Started](./getting-started) — build your first STP-enabled app step by step
+- [Getting Started](./getting-started) — build your first STP-enabled browser app step by step, or follow the [.NET quickstart](./getting-started-dotnet.md) for a C# app
 - [Guides](./guides/symbols-and-rendering) — deeper topics: tasks, task orgs, roles, scenarios, sessions, and more

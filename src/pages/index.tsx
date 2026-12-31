@@ -15,11 +15,16 @@ function HomepageHeader() {
       <div className="container">
         <h1 style={{fontSize: '2.5rem'}}>{siteConfig.title}</h1>
         <p style={{fontSize: '1.25rem', opacity: 0.8}}>{siteConfig.tagline}</p>
-        <div style={{display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '2rem'}}>
+        <div style={{display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '2rem'}}>
           <Link
             className="button button--primary button--lg"
             to="/docs/getting-started">
-            Get Started
+            Get Started: JavaScript
+          </Link>
+          <Link
+            className="button button--primary button--lg"
+            to="/docs/getting-started-dotnet">
+            Get Started: .NET
           </Link>
           <Link
             className="button button--secondary button--lg"
@@ -45,7 +50,7 @@ export default function Home(): React.JSX.Element {
   return (
     <Layout
       title="Home"
-      description="Sketch-thru-Plan JavaScript SDK Documentation">
+      description="Sketch-thru-Plan JavaScript and .NET SDK Documentation">
       <HomepageHeader />
       <main>
         <section style={{padding: '2rem 0'}}>
@@ -57,7 +62,7 @@ export default function Home(): React.JSX.Element {
               />
               <Feature
                 title="Plugin Architecture"
-                description="Swap map providers, speech engines, and renderers. Use Leaflet, Google Maps, or ArcGIS. Choose Azure or AWS speech."
+                description="Swap map providers, speech engines, and renderers. The JavaScript SDK has plugins for Leaflet, Google Maps, and ArcGIS maps, for Azure and AWS speech, and for symbol rendering. The .NET SDK has a simple image map plugin and an Azure speech plugin."
               />
               <Feature
                 title="Collaboration Ready"

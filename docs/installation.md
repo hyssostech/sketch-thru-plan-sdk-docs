@@ -6,8 +6,18 @@ sidebar_position: 2
 
 # Installation
 
-This page installs the JavaScript SDK. Your app also needs a running STP
-engine to connect to: see [Installing and running the STP engine](./running-stp.md).
+Install the JavaScript SDK from npm or a CDN, or the .NET SDK from NuGet. Your
+app also needs a running STP engine to connect to: see
+[Installing and running the STP engine](./running-stp.md).
+
+## NuGet (.NET)
+
+```bash
+dotnet add package HyssosTech.Sdk.STP
+```
+
+The [.NET quickstart](./getting-started-dotnet.md) continues from here. The rest
+of this page is for the JavaScript SDK.
 
 ## npm
 

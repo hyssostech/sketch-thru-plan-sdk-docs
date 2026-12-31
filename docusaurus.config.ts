@@ -4,7 +4,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Sketch-thru-Plan SDK',
-  tagline: 'Natural Language Planning Engine — JavaScript SDK Documentation',
+  tagline: 'Natural Language Planning Engine — JavaScript and .NET SDK Documentation',
   favicon: 'img/favicon.ico',
 
   future: {
@@ -97,7 +97,12 @@ const config: Config = {
         {
           to: '/docs/api/',
           position: 'left',
-          label: 'API Reference',
+          label: 'JavaScript API',
+        },
+        {
+          to: '/docs/category/net-api',
+          position: 'left',
+          label: '.NET API',
         },
         {
           href: 'https://www.npmjs.com/package/sketch-thru-plan-sdk',
@@ -105,9 +110,18 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://github.com/hyssostech/sketch-thru-plan-sdk-js',
+          href: 'https://www.nuget.org/packages/HyssosTech.Sdk.STP/',
+          label: 'NuGet',
+          position: 'right',
+        },
+        {
+          type: 'dropdown',
           label: 'GitHub',
           position: 'right',
+          items: [
+            { label: 'JavaScript SDK', href: 'https://github.com/hyssostech/sketch-thru-plan-sdk-js' },
+            { label: '.NET SDK', href: 'https://github.com/hyssostech/sketch-thru-plan-sdk-net' },
+          ],
         },
       ],
     },
@@ -117,17 +131,21 @@ const config: Config = {
         {
           title: 'Documentation',
           items: [
-            { label: 'Getting Started', to: '/docs/getting-started' },
+            { label: 'JavaScript Quickstart', to: '/docs/getting-started' },
+            { label: '.NET Quickstart', to: '/docs/getting-started-dotnet' },
             { label: 'Guides', to: '/docs/category/guides' },
             { label: 'Plugins', to: '/docs/category/plugins' },
-            { label: 'API Reference', to: '/docs/api/' },
+            { label: 'JavaScript API', to: '/docs/api/' },
+            { label: '.NET API', to: '/docs/category/net-api' },
           ],
         },
         {
           title: 'Resources',
           items: [
             { label: 'npm Package', href: 'https://www.npmjs.com/package/sketch-thru-plan-sdk' },
-            { label: 'SDK Resources (GitHub)', href: 'https://github.com/hyssostech/sketch-thru-plan-sdk-js' },
+            { label: 'NuGet Package', href: 'https://www.nuget.org/packages/HyssosTech.Sdk.STP/' },
+            { label: 'JavaScript SDK (GitHub)', href: 'https://github.com/hyssostech/sketch-thru-plan-sdk-js' },
+            { label: '.NET SDK (GitHub)', href: 'https://github.com/hyssostech/sketch-thru-plan-sdk-net' },
             { label: 'MIL-STD-2525D', href: 'https://www.jcs.mil/Portals/36/Documents/Doctrine/Other_Pubs/ms_2525d.pdf' },
           ],
         },

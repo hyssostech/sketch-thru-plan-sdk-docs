@@ -544,7 +544,7 @@ An API key is set. Send it in the `X-API-Key` header.
 
 ## See also
 
-- [Installation](./installation.md): install the JavaScript SDK
+- [Installation](./installation.md): install the JavaScript or .NET SDK
 - [Getting Started](./getting-started.md) and the [.NET quickstart](./getting-started-dotnet.md): your first app
 - [Sessions](./guides/sessions.md): sharing a scenario between clients
 - [REST connector](./reference/rest-connector.md): the HTTP API
