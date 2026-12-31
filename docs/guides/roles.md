@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 id: roles
 title: Roles
 sidebar_position: 4
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Roles
 
@@ -14,23 +19,54 @@ STP supports multiple planning roles: **S2** (Intel), **S3** (Operations), **S4*
 
 ## Switching Roles
 
-Use `setCurrentRole()` to change the active role:
+Use `setCurrentRole()` (.NET: `SetRoleAsync()`) to change the active role:
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 await stpsdk.setCurrentRole('S3');
 ```
 
-Role switching triggers language model loading for the associated TO/ORBAT, which may take some time. Use the optional `timeout` parameter to control cancellation (default: 30s):
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+await stp.SetRoleAsync("S3");
+```
+
+</TabItem>
+</Tabs>
+
+Role switching triggers language model loading for the associated TO/ORBAT, which may take some time. The default timeout is 30s. In JavaScript the optional `timeout` parameter changes it; in .NET it is fixed, and a `CancellationToken` gives up sooner.
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 await stpsdk.setCurrentRole('S2', 60); // 60 second timeout
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+// The request itself times out after 30 s; a token can only give up sooner
+using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+await stp.SetRoleAsync("S2", cts.Token);
+```
+
+</TabItem>
+</Tabs>
+
 :::tip Robust UI pattern
-Undo any visual selection (e.g., uncheck a radio button) immediately after sending the switch command, then re-apply the visual indicator only in the `onRoleSwitched` callback. This prevents your UI from being out of sync with STP if the switch fails.
+Undo any visual selection (e.g., uncheck a radio button) immediately after sending the switch command, then re-apply the visual indicator only in the `onRoleSwitched` (.NET: `OnRoleSwitched`) handler. This prevents your UI from being out of sync with STP if the switch fails.
 :::
 
 ## Handling Role Switch Events
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.onRoleSwitched = (role) => {
@@ -43,9 +79,28 @@ stpsdk.onRoleSwitched = (role) => {
 };
 ```
 
-When the role is reset (e.g., no matching context), the `role` parameter is `null`.
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnRoleSwitched += role =>
+{
+    if (!string.IsNullOrEmpty(role))
+        Console.WriteLine($"Role switched to: {role}");
+    else
+        Console.WriteLine("Role was reset");   // No role is active
+};
+```
+
+</TabItem>
+</Tabs>
+
+When the role is reset (e.g., no matching context), the `role` parameter is `null` (in .NET, check with `string.IsNullOrEmpty`).
 
 ## StpRole Enum
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```typescript
 export enum StpRole {
@@ -59,7 +114,23 @@ export enum StpRole {
 }
 ```
 
-The engine names the engineer role `engineer`; use `StpRole.engineer`. `ENG` is
+</TabItem>
+<TabItem value="cs" label="C#">
+
+`StpRole` needs HyssosTech.Sdk.STP 0.7.0 or later; earlier versions take the same strings.
+
+```csharp
+// StpRole is a static class of string constants:
+// S2 = "S2", S3 = "S3", S4 = "S4", FSO = "FSO", ENGINEER = "ENGINEER"
+// (ENG is an alias of ENGINEER)
+foreach (string role in StpRole.All)
+    Console.WriteLine(role);
+```
+
+</TabItem>
+</Tabs>
+
+The engine names the engineer role `engineer`; use `StpRole.engineer` (.NET: `StpRole.ENGINEER`). `ENG` is
 still accepted as an alias: from STP-1159 the engine takes `eng` as `engineer`,
 and `onRoleSwitched` reports `engineer` for either. An engine before STP-1159
 confirms a switch to `eng`, but its task recognizer does not know that role and
@@ -87,4 +158,6 @@ If no TO matching the affiliation has been loaded, the TO language is cleared. S
 
 :::info Source & Samples
 Full roles sample: [sketch-thru-plan-sdk-js/samples/roles](https://github.com/hyssostech/sketch-thru-plan-sdk-js/tree/main/samples/roles)
+
+.NET: [sketch-thru-plan-sdk-net/samples/RolesSample](https://github.com/hyssostech/sketch-thru-plan-sdk-net/tree/main/samples/RolesSample)
 :::

@@ -7,8 +7,8 @@ description: Connect to STP from C# with the HyssosTech.Sdk.STP package and rece
 # .NET quickstart
 
 This page shows how to connect to an STP Engine from C# with the .NET SDK,
-receive symbol events, and show the current scenario. The guides elsewhere on
-this site use the JavaScript SDK. The .NET SDK has the same concepts (connector,
+receive symbol events, and show the current scenario. The guides on this site show
+JavaScript and C# side by side. The .NET SDK has the same concepts (connector,
 recognizer, events, requests), and its API reference is under
 [.NET API](/docs/category/net-api).
 

@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 sidebar_label: Errors, refusals and timeouts
 sidebar_position: 13
 description: Which errors STP returns over the WebSocket API, why there are no JSON-RPC error codes, and how to tell a refused request from one that timed out.
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Errors, refusals and timeouts
 
@@ -97,7 +102,8 @@ dispatch carries `"x-engineDispatch": "none"` (see
 A refusal is an **answer**. STP received the request and replied that it could
 not do it. A timeout means **no answer arrived** within the time you allowed.
 
-JavaScript:
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```typescript
 try {
@@ -113,7 +119,8 @@ try {
 }
 ```
 
-.NET:
+</TabItem>
+<TabItem value="cs" label="C#">
 
 ```csharp
 try
@@ -137,6 +144,9 @@ catch (OperationCanceledException)
     // Your own CancellationToken was cancelled.
 }
 ```
+
+</TabItem>
+</Tabs>
 
 What to do next depends on which case you hit:
 

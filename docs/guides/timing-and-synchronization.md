@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 sidebar_label: Timing and synchronization
 sidebar_position: 16
 description: How STP represents time on tasks (time slots) and symbols (time windows), how to set them, and how slots turn into clock time for C2SIM and the REST connector.
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Timing and synchronization
 
@@ -27,7 +32,11 @@ time](#turning-slots-into-clock-time).
 Tasks are updated as a whole list of alternates. The first alternate is the
 current interpretation. Change `startTime` and `endTime` on the alternate you
 want, send the full list back with `updateTask`, and wait for `onTaskModified`
-to confirm:
+to confirm. In .NET send the full `List<StpTask>`: the single-task overload
+`UpdateTask(poid, task)` sends only that one alternate.
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```typescript
 const tasks = new Map<string, StpTask[]>();
@@ -43,8 +52,34 @@ function setTaskSlots(poid: string, start: number, end: number) {
 }
 ```
 
-In .NET, use `UpdateTask(poid, alternates)` with the full `List<StpTask>`. The
-single-task overload `UpdateTask(poid, task)` sends only that one alternate.
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+var tasks = new ConcurrentDictionary<string, List<StpTask>>();
+
+// The event passes the best interpretation; the others are in task.Alternates
+List<StpTask> AllOf(StpTask task)
+{
+    var all = new List<StpTask> { task };
+    if (task.Alternates != null)
+        all.AddRange(task.Alternates.OfType<StpTask>());
+    return all;
+}
+stp.OnTaskAdded += (poid, task, taskPoids, isUndo) => tasks[poid] = AllOf(task);
+stp.OnTaskModified += (poid, task, taskPoids, isUndo) => tasks[poid] = AllOf(task);
+
+void SetTaskSlots(string poid, int start, int end)
+{
+    if (!tasks.TryGetValue(poid, out var alternates)) return;
+    alternates[0].StartTime = start;
+    alternates[0].EndTime = end;        // keep end >= start
+    stp.UpdateTask(poid, alternates);   // confirmed by OnTaskModified
+}
+```
+
+</TabItem>
+</Tabs>
 
 ## Setting a symbol's time window
 
@@ -52,11 +87,26 @@ Set `timeFrom` and `timeTo` and send the symbol with `updateSymbol`. In the
 JavaScript SDK these are `Date` values, which serialize as UTC ISO 8601
 strings. In .NET they are ISO 8601 strings.
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```typescript
 symbol.timeFrom = new Date('2029-01-18T20:00:00Z');
 symbol.timeTo = new Date('2029-01-19T02:00:00Z');
 stpsdk.updateSymbol(symbol.poid!, symbol); // confirmed by onSymbolModified
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+symbol.TimeFrom = "2029-01-18T20:00:00Z";
+symbol.TimeTo = "2029-01-19T02:00:00Z";
+stp.UpdateSymbol(symbol.Poid, symbol); // confirmed by OnSymbolModified
+```
+
+</TabItem>
+</Tabs>
 
 If the symbol object came from STP it carries a `dbVersion`, and the engine
 drops the update when another client changed the symbol in between. See

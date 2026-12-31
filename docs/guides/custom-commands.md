@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 id: custom-commands
 title: Custom Commands
 sidebar_position: 7
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Custom Commands
 
@@ -54,9 +59,14 @@ Avoid language that overlaps with standard military symbol definitions, as it ma
 
 ## Handling Command Events
 
+In .NET the events are `OnSymbolEdited`, `OnMapOperation` and `OnCommand`, and `location` is a `Location` object. Attach them before connecting.
+
 ### onSymbolEdited
 
 Fired for `type: edit` operations. **Local to the originating client only.**
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.onSymbolEdited = (operation, location) => {
@@ -65,9 +75,26 @@ stpsdk.onSymbolEdited = (operation, location) => {
 };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnSymbolEdited += (operation, location) =>
+{
+    Console.WriteLine($"Edit: {operation}, gesture: {location.Shape}");
+    // location.CandidatePoids contains ids of overlapped symbols
+};
+```
+
+</TabItem>
+</Tabs>
+
 ### onMapOperation
 
 Fired for `type: map` operations. **Local to the originating client only.**
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.onMapOperation = (operation, location) => {
@@ -75,9 +102,23 @@ stpsdk.onMapOperation = (operation, location) => {
 };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnMapOperation += (operation, location) =>
+    Console.WriteLine($"Map op: {operation}, gesture: {location.Shape}");
+```
+
+</TabItem>
+</Tabs>
+
 ### onCommand
 
 Fired for `type: command` operations. **Propagated to all connected clients.**
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.onCommand = (operation, location) => {
@@ -85,13 +126,24 @@ stpsdk.onCommand = (operation, location) => {
 };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnCommand += (operation, location) =>
+    Console.WriteLine($"Command: {operation}, gesture: {location.Shape}");
+```
+
+</TabItem>
+</Tabs>
+
 :::caution
 Since `onCommand` fires on all clients, take care to avoid multiple clients executing system-wide operations that could clash.
 :::
 
 ### Location properties in command events
 
-| Property | Description |
+| Property (.NET: PascalCase; `fsTYPE` is `Type`) | Description |
 |----------|-------------|
 | `fsTYPE` | `point`, `line`, or `area` |
 | `shape` | Gesture type |

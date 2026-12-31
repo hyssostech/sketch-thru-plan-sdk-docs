@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 id: json-api
 title: JSON-RPC API
 sidebar_position: 1
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # JSON-RPC API
 
@@ -139,11 +144,24 @@ In the SDK, incoming messages correspond to event handlers prefixed with `on` (e
 
 ## Simulated Speech
 
-For testing or accessibility workflows where a microphone is not available, the SDK provides a `sendSimulatedSpeechRecognition()` method that accepts typed text and submits it to STP as if it were a speech recognition result:
+For testing or accessibility workflows where a microphone is not available, the SDKs provide a `sendSimulatedSpeechRecognition()` (.NET: `SendSimulatedSpeechRecognition()`) method that accepts typed text and submits it to STP as if it were a speech recognition result:
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.sendSimulatedSpeechRecognition("infantry platoon");
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.SendSimulatedSpeechRecognition("infantry platoon");
+```
+
+</TabItem>
+</Tabs>
 
 The text is sent as a single hypothesis with confidence `1.0`. Timing is derived from the most recent sketch stroke.
 

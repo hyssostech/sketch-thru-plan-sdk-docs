@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 sidebar_label: Courses of action (COAs)
 sidebar_position: 17
 description: How to create, rename, delete, switch, save and load courses of action (COAs) from an app with the JavaScript and .NET SDKs, which events answer each call, and who receives them.
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Courses of action (COAs)
 
@@ -103,7 +108,8 @@ The contract describes the `coa` payload of `CoaSwitched` as approximate: it
 can carry more fields than `StpCoa` lists (timestamps, `dbVersion`,
 `taskOrg`). Read only the fields you need.
 
-JavaScript:
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 // Before stpsdk.connect(...)
@@ -122,7 +128,8 @@ stpsdk.onCoaSwitched = (coa) => {
 };
 ```
 
-.NET:
+</TabItem>
+<TabItem value="cs" label="C#">
 
 ```csharp
 // Before ConnectAndRegisterAsync(...)
@@ -131,6 +138,9 @@ stp.OnCoaModified += (poid, coa, isUndo) => coas[poid] = coa;
 stp.OnCoaDeleted += (poid, isUndo) => coas.Remove(poid);
 stp.OnCoaSwitched += coa => currentCoaPoid = coa?.Poid;
 ```
+
+</TabItem>
+</Tabs>
 
 .NET raises events on a background thread; see the
 [.NET quickstart](../getting-started-dotnet.md).
@@ -153,6 +163,9 @@ Send the COA definition: `name`, `affiliation` and `creatorRole`. STP assigns
 the poid and announces the new COA with `CoaAdded` to every client. Use the
 poid from that event in later calls.
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 stpsdk.addCoa(Object.assign(new StpSDK.StpCoa(), {
     fsTYPE: 'coa',
@@ -163,10 +176,16 @@ stpsdk.addCoa(Object.assign(new StpSDK.StpCoa(), {
 // The poid arrives in onCoaAdded
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
 ```csharp
 stp.AddCoa(new StpCoa { Name = "B2", Affiliation = "friend", CreatorRole = "S3" });
 // The poid arrives in OnCoaAdded
 ```
+
+</TabItem>
+</Tabs>
 
 Because `AddCoa` returns nothing, recognize your own COA in `CoaAdded` by its
 name. Create or load a scenario first: without an active scenario STP still
@@ -182,11 +201,27 @@ warning (`'AddCoa' refused: ...`), which you receive through `onStpMessage` /
 symbols or tasks, which have their own update methods. Send the poid and the
 new definition. Every client receives `CoaModified` with the new state.
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 stpsdk.updateCoa(poid, Object.assign(new StpSDK.StpCoa(), {
     fsTYPE: 'coa', poid, name: 'B2 (revised)', affiliation: 'friend', creatorRole: 'S3',
 }));
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.UpdateCoa(poid, new StpCoa
+{
+    Poid = poid, Name = "B2 (revised)", Affiliation = "friend", CreatorRole = "S3",
+});
+```
+
+</TabItem>
+</Tabs>
 
 A missing `poid` or `coa` is refused with an `StpMessage` warning, and so is
 a poid that names no COA: an unknown one, a deleted COA, or an object of
@@ -208,6 +243,16 @@ In JavaScript `deleteCoa(poid)` is an inform: watch `onCoaDeleted` and
 confirmed the delete and throws `StpException` with the reason when STP
 refuses it.
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
+```javascript
+stpsdk.deleteCoa(coaPoid);   // confirmed by onCoaDeleted; a refusal arrives in onStpMessage
+```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
 ```csharp
 try
 {
@@ -218,6 +263,9 @@ catch (StpException ex)
     Console.WriteLine($"Delete refused: {ex.Message}");
 }
 ```
+
+</TabItem>
+</Tabs>
 
 ## Switching the current COA
 
@@ -234,7 +282,8 @@ catch (StpException ex)
   an unknown poid only after about 10 seconds, with "the engine did not
   confirm within 10 s".
 
-JavaScript:
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 try {
@@ -245,7 +294,8 @@ try {
 }
 ```
 
-.NET:
+</TabItem>
+<TabItem value="cs" label="C#">
 
 ```csharp
 try
@@ -257,6 +307,9 @@ catch (StpException ex)
     Console.WriteLine($"COA switch refused: {ex.Message}");
 }
 ```
+
+</TabItem>
+</Tabs>
 
 On current engines the reply does not depend on which events your client
 registered: `setCurrentCoa` is answered even if you have no `onCoaSwitched`
@@ -296,10 +349,26 @@ follows.
 - An unknown poid returns an empty `object_set([])`.
 - **A missing poid returns the whole scenario**, not an error. Always send one.
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 const content = await stpsdk.getCoaContent(poid);
 // store content
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+Needs HyssosTech.Sdk.STP 0.6.1 or later (see the caution below).
+
+```csharp
+string content = await stp.GetCoaContentAsync(poid);
+// store content
+```
+
+</TabItem>
+</Tabs>
 
 :::caution .NET SDK 0.6.0: `GetCoaContentAsync` throws on real content
 In HyssosTech.Sdk.STP 0.6.0 and earlier, `GetCoaContentAsync` passes STP's
@@ -318,15 +387,24 @@ object-set text, typically produced by `GetCoaContent`, into the active
 scenario. It returns the poid of the imported COA. Use it with
 `setCurrentCoa` to work on that COA.
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 const coaPoid = await stpsdk.importCoaContent(content);
 await stpsdk.setCurrentCoa(coaPoid);
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
 ```csharp
 string coaPoid = await stp.ImportCoaContentAsync(content);
 await stp.SetCoaAsync(coaPoid);
 ```
+
+</TabItem>
+</Tabs>
 
 Know what an import does before you use it:
 
@@ -396,6 +474,9 @@ refused with the reason. Engines before STP-1091 do not check `toPoid`: an
 unknown one answers success and changes nothing. Take the poid from
 `getScenarioTaskOrgList()`, `onTaskOrgAdded` or `importTaskOrgContent()`.
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 // The default friendly TO
 await stpsdk.setCoaTaskOrg(friendlyToPoid);
@@ -411,9 +492,34 @@ try {
 await stpsdk.resetCoaTaskOrg({ affiliation: 'friend' });
 ```
 
-In .NET, use `SetCoaTaskOrgAsync(toPoid, coaPoid)` and
-`ResetCoaTaskOrgAsync(affiliation, coaPoid)` (HyssosTech.Sdk.STP 0.6.1 or
-later; leave `coaPoid` null for the default TO). Before 0.6.1, use
+</TabItem>
+<TabItem value="cs" label="C#">
+
+Needs HyssosTech.Sdk.STP 0.6.1 or later.
+
+```csharp
+// The default friendly TO
+await stp.SetCoaTaskOrgAsync(friendlyToPoid);
+
+// A TO for one COA (refused by engines before STP-1077)
+try
+{
+    await stp.SetCoaTaskOrgAsync(toPoid, coaPoid);
+}
+catch (StpException ex)
+{
+    Console.WriteLine($"Per-COA task org not available: {ex.Message}");
+}
+
+// Clear the friendly default
+await stp.ResetCoaTaskOrgAsync("friend");
+```
+
+</TabItem>
+</Tabs>
+
+In .NET, leave `coaPoid` null for the default TO. Before HyssosTech.Sdk.STP
+0.6.1, use
 `SetDefaultTaskOrgAsync(poid)` and `ResetDefaultTaskOrgAsync(affiliation,
 token)` for the default TO. See [Task Org / ORBAT](./task-org.md) for how the
 active TO is chosen.

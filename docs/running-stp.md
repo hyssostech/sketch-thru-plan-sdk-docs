@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 sidebar_label: Running the STP engine
 sidebar_position: 3
 description: Install and run the STP engine in Docker or on Windows, the ports SDK apps need, how to check that it is running, the settings you are expected to change, and what to check when an app cannot connect.
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Installing and running the STP engine
 
@@ -329,14 +334,31 @@ curl http://localhost:9500/api/mgmt/status
 Server Core has no `TaskRecognizer`. The same information, with live logs, is
 in the management console at `http://localhost:9500/`.
 
-### Connect from the JavaScript SDK
+### Connect from an SDK
 
-This is the check that matters: it connects the way your app will. It runs
-in Node.js 22 or later, which has a built-in WebSocket.
+This is the check that matters: it connects the way your app will. The
+JavaScript version runs in Node.js 22 or later, which has a built-in WebSocket.
+The C# version is the `Program.cs` of a console app (`dotnet new console`).
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```bash
 npm install sketch-thru-plan-sdk
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```bash
+dotnet add package HyssosTech.Sdk.STP
+```
+
+</TabItem>
+</Tabs>
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 // check-stp.mjs - connect to an STP engine and ask whether a scenario is loaded
@@ -359,9 +381,51 @@ try {
 }
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+using StpSDK;
+
+var url = args.Length > 0 ? args[0] : "ws://localhost:9599";
+var connector = new StpJsonRpcConnector(url: url);
+var stp = new StpRecognizer(connector);
+stp.OnStpMessage += (level, message) => Console.WriteLine($"STP message ({level}): {message}");
+
+try
+{
+    var session = await stp.ConnectAndRegisterAsync("StpInstallCheck", secondsToRetry: 10);
+    Console.WriteLine($"Connected to {url}, session {session}");
+    Console.WriteLine($"Active scenario: {await stp.HasActiveScenarioAsync()}");
+    stp.Disconnect();
+    return 0;
+}
+catch (Exception e)
+{
+    Console.Error.WriteLine($"Could not reach STP at {url}: {e.Message}");
+    return 1;
+}
+```
+
+</TabItem>
+</Tabs>
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```bash
 node check-stp.mjs ws://localhost:9599
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```bash
+dotnet run -- ws://localhost:9599
+```
+
+</TabItem>
+</Tabs>
 
 A working engine prints:
 
@@ -371,9 +435,7 @@ Active scenario: false
 ```
 
 `Active scenario` is `false` on a new engine and `true` once a client has
-created or loaded a scenario in that session. From C#, the same check is
-`ConnectAndRegisterAsync` followed by `HasActiveScenarioAsync`, as in the
-[.NET quickstart](./getting-started-dotnet.md).
+created or loaded a scenario in that session.
 
 ### The REST connector
 

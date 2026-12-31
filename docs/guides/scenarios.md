@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 id: scenarios
 title: Scenarios
 sidebar_position: 5
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Scenarios
 
@@ -16,9 +21,22 @@ Client apps should always load a scenario as the basis for interaction — a new
 
 ## Creating a New Scenario
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 await stpsdk.createNewScenario("MyApp");
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+await stp.CreateNewScenarioAsync("MyApp");
+```
+
+</TabItem>
+</Tabs>
 
 Any previously loaded scenario is discarded. Connected clients may see delete events as the previous context is cleared.
 
@@ -26,13 +44,27 @@ Any previously loaded scenario is discarded. Connected clients may see delete ev
 
 If a scenario is already loaded in STP (from a previous run or another client), join it:
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 if (await stpsdk.hasActiveScenario()) {
     await stpsdk.joinScenarioSession();
 }
 ```
 
-This replays symbol and task events locally (via your `onSymbolAdded`, `onTaskAdded`, etc. handlers) so your app can render the current state. **Events are not broadcast to other clients** — each client joins independently.
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+if (await stp.HasActiveScenarioAsync())
+    await stp.JoinScenarioSessionAsync();
+```
+
+</TabItem>
+</Tabs>
+
+This replays symbol and task events locally (via your `onSymbolAdded`, `onTaskAdded`, etc. handlers; `OnSymbolAdded`, `OnTaskAdded` in .NET) so your app can render the current state. **Events are not broadcast to other clients** — each client joins independently.
 
 :::info
 `hasActiveScenario()` checks for a "planning_scenario" object created by `createNewScenario()` or `loadNewScenario()`. If you receive `false` even though objects exist, use `getScenarioContent()` as a fallback.
@@ -52,6 +84,9 @@ you run it before a call. An SDK call made without those checks is sent as it is
 
 ## Saving Scenarios
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 if (await stpsdk.hasActiveScenario()) {
     let content = await stpsdk.getScenarioContent();
@@ -59,13 +94,40 @@ if (await stpsdk.hasActiveScenario()) {
 }
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+if (await stp.HasActiveScenarioAsync())
+{
+    string content = await stp.GetScenarioContentAsync();
+    // Save 'content' to persistent storage
+}
+```
+
+</TabItem>
+</Tabs>
+
 The returned string is STP's native serialization format, ready for `loadNewScenario()`.
 
 ## Loading Scenarios
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 await stpsdk.loadNewScenario(content);
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+await stp.LoadNewScenarioAsync(content);
+```
+
+</TabItem>
+</Tabs>
 
 Unlike `joinScenarioSession()`, load events **are propagated to all clients** in the session, updating everyone with the same content.
 
@@ -73,9 +135,24 @@ Unlike `joinScenarioSession()`, load events **are propagated to all clients** in
 
 `syncScenarioSession()` is a **bidirectional** merge of local content with STP's state:
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 await stpsdk.syncScenarioSession(content, 90);
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+The .NET call has a fixed 30-second timeout for string content.
+
+```csharp
+await stp.SyncScenarioSessionAsync(content);
+```
+
+</TabItem>
+</Tabs>
 
 This is useful when parts of a plan were developed offline and need to be reconciled with a collaborative session. Synchronization rules:
 
@@ -93,6 +170,9 @@ These rules are lenient and leave space for potential conflicts. Proper division
 
 A recommended startup sequence:
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 map.load();
 
@@ -104,9 +184,27 @@ if (!(await stpsdk.hasActiveScenario())) {
 }
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+if (!await stp.HasActiveScenarioAsync())
+{
+    await stp.CreateNewScenarioAsync(appName);
+    Console.WriteLine("New scenario created");
+}
+else
+{
+    Console.WriteLine("Active scenario found — Join or Sync to display content");
+}
+```
+
+</TabItem>
+</Tabs>
+
 ## All Methods
 
-| Method | Description |
+| Method (JavaScript) | Description |
 |--------|-------------|
 | `createNewScenario(name, timeout?)` | Create a blank scenario, discarding any previous one |
 | `hasActiveScenario()` | Check if a scenario is loaded in STP |
@@ -115,10 +213,12 @@ if (!(await stpsdk.hasActiveScenario())) {
 | `loadNewScenario(content, timeout?)` | Load scenario from string (broadcasts to all clients) |
 | `syncScenarioSession(content, timeout?)` | Bidirectional merge of content with session state |
 
-All methods return Promises and accept an optional `timeout` in seconds (default: 30).
+All JavaScript methods return Promises and accept an optional `timeout` in seconds (default: 30). The .NET methods have the same names in PascalCase with an `Async` suffix, return tasks, and take a `CancellationToken`; their request timeout is fixed at 30 seconds.
 
 ---
 
 :::info Source & Samples
 Full scenario management sample: [sketch-thru-plan-sdk-js/samples/scenario](https://github.com/hyssostech/sketch-thru-plan-sdk-js/tree/main/samples/scenario)
+
+.NET: [sketch-thru-plan-sdk-net/samples/ScenarioSample](https://github.com/hyssostech/sketch-thru-plan-sdk-net/tree/main/samples/ScenarioSample)
 :::

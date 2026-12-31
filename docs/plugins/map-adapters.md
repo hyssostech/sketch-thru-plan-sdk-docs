@@ -1,14 +1,23 @@
 ---
+mdx:
+  format: mdx
 id: map-adapters
 title: Map Adapters
 sidebar_position: 3
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 # Map Adapters
+
+**SDKs: JavaScript (Google Maps, Leaflet, ArcGIS adapters) and .NET (simple map plugin).**
 
 STP is **map-agnostic** — any mapping library can serve as the sketching surface as long as lat/lon coordinates (decimal degrees) are available for user input and feature placement. Adapters wire common sketching and selection events and render STP features on the chosen map provider.
 
 ## Available Adapters
+
+These three adapters and the basic sample are for the JavaScript SDK only.
 
 | Adapter | Folder |
 |---------|--------|
@@ -17,6 +26,16 @@ STP is **map-agnostic** — any mapping library can serve as the sketching surfa
 | ArcGIS | [`plugins/maps/arcgis`](https://github.com/hyssostech/sketch-thru-plan-sdk-js/tree/main/plugins/maps/arcgis) |
 
 The [basic sample](https://github.com/hyssostech/sketch-thru-plan-sdk-js/tree/main/samples/basic) demonstrates switching between Google Maps and Leaflet at runtime.
+
+## .NET SDK
+
+The .NET SDK has one map plugin, the
+[simple map plugin](https://github.com/hyssostech/sketch-thru-plan-sdk-net/tree/main/plugins/Mapping/SimpleMapPlugin), class `Mapping` in the
+`StpSDK.Mapping` namespace. It draws on a static map image in a WinForms
+`PictureBox` (Windows), and converts coordinates linearly between the image's
+corners. It is meant for the samples. It has no browser map, no selection event
+and no info popup. For another map control, write your own adapter with the same
+events. The C# tabs below use it as `map`.
 
 ## Core Responsibilities
 
@@ -31,6 +50,9 @@ Any adapter must support:
 
 ### Pen down (stroke start)
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 map.onStrokeStart = (location, timestamp) => {
     stpsdk.sendPenDown(location, timestamp);
@@ -38,7 +60,24 @@ map.onStrokeStart = (location, timestamp) => {
 };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+map.OnPenDown += (sender, location) =>
+{
+    stp.SendPenDown(location, DateTime.Now);
+    _ = speechreco.RecognizeOnceAsync(audioDeviceId: null); // start speech async
+};
+```
+
+</TabItem>
+</Tabs>
+
 ### Stroke completed (pen up)
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 map.onStrokeCompleted = (
@@ -58,6 +97,29 @@ map.onStrokeCompleted = (
 };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+map.OnStrokeCompleted += (sender, stroke) =>
+{
+    // Poids of the symbols the stroke crosses, for edit-by-sketch
+    List<string> intersectedPoids = map.IntesectedSymbols(symbols.Values.ToList()) ?? new();
+
+    stp.SendInk(
+        new System.Drawing.Size(stroke.PixelBounds.Width, stroke.PixelBounds.Height),
+        stroke.TopLeftGeo,
+        stroke.BotRightGeo,
+        stroke.Stroke,
+        stroke.TimeStart,
+        stroke.TimeEnd,
+        intersectedPoids);
+};
+```
+
+</TabItem>
+</Tabs>
+
 #### Intersected features (`intersectedPoids`)
 
 This array is critical for **edit-by-sketch** workflows ("delete this", "move here"). It should contain the `poid` values of all displayed features that the stroke crosses.
@@ -68,6 +130,8 @@ This array is critical for **edit-by-sketch** workflows ("delete this", "move he
 
 ### Feature selection
 
+JavaScript adapters only.
+
 ```javascript
 map.onSelection = (symbol) => {
     // Display info, enable delete, etc.
@@ -76,18 +140,53 @@ map.onSelection = (symbol) => {
 
 ### Load the map
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 map.load();
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+There is no `load` call: the constructor loads the image into your `PictureBox`.
+
+```csharp
+using StpSDK.Mapping;
+
+var map = new Mapping(logger, pictureBox, "map.jpg",
+    new LatLon(58.98, 11.16),    // top left corner of the image
+    new LatLon(58.95, 11.23));   // bottom right corner
+```
+
+</TabItem>
+</Tabs>
+
 ### Add / remove features
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 map.addFeature(symbolGeoJSON);
 map.removeFeature(poid);
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+map.RenderSymbol(symbol);
+map.ClearMap();     // no single-symbol removal: clear and render the rest
+```
+
+</TabItem>
+</Tabs>
+
 ### Display contextual info
+
+JavaScript adapters only.
 
 ```javascript
 map.displayInfo(html, { lat, lon }, [
@@ -97,9 +196,22 @@ map.displayInfo(html, { lat, lon }, [
 
 ### Clear sketch ink
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 map.clearInk();
 ```
+
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+map.ClearInk();
+```
+
+</TabItem>
+</Tabs>
 
 ## Building a Custom Adapter
 
@@ -117,4 +229,6 @@ See the existing adapter source code for reference implementations.
 
 :::info Source & Samples
 Map adapter plugin source and documentation: [sketch-thru-plan-sdk-js/plugins/maps](https://github.com/hyssostech/sketch-thru-plan-sdk-js/tree/main/plugins/maps)
+
+.NET: [sketch-thru-plan-sdk-net/plugins/Mapping](https://github.com/hyssostech/sketch-thru-plan-sdk-net/tree/main/plugins/Mapping)
 :::

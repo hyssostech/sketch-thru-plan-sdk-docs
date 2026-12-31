@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 id: sessions
 title: Sessions
 sidebar_position: 6
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Sessions
 
@@ -21,7 +26,7 @@ Sessions can be specified in two ways:
 
 ### 1. WebSocket URL suffix
 
-Append a session ID to the connection URL:
+JavaScript SDK only: the .NET SDK always sends a session id with its registration, so a URL suffix is not used (pass `session` instead). Append a session ID to the connection URL:
 
 ```
 wss://stp.hyssos.com/ws/12349876
@@ -30,7 +35,10 @@ wss://stp.hyssos.com/ws/98761234
 
 Instances connecting with the same suffix share a session. IDs are arbitrary alphanumeric sequences.
 
-### 2. `connect()` parameter
+### 2. `connect()` / `ConnectAndRegisterAsync()` parameter
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 let assignedSession = await stpsdk.connect(
@@ -41,18 +49,37 @@ let assignedSession = await stpsdk.connect(
 );
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+string assignedSession = await stp.ConnectAndRegisterAsync(
+    "MyApp",                  // service name
+    machineId: machineId,     // optional machine id
+    session: "mySession",     // session id
+    secondsToRetry: 10);      // timeout
+```
+
+</TabItem>
+</Tabs>
+
 ### Resolution order
 
-If multiple sources are available, the session ID is resolved in this order:
+If multiple sources are available, the JavaScript SDK resolves the session ID in this order:
 
 1. Explicit `sessionId` parameter in `connect()`
 2. Suffix from the WebSocket connection string
 3. The `machineId` parameter
 4. A randomly generated unique ID
 
-The assigned session is returned by `connect()`.
+The .NET SDK uses the `session` argument, else `machineId`, else a machine id it derives from the network adapters (or the host name).
+
+The assigned session is returned by `connect()` / `ConnectAndRegisterAsync()`.
 
 ## Session Startup Pattern
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 const sessionId = await stpsdk.connect(appName, 10, machineId, session);
@@ -65,6 +92,22 @@ if (!(await stpsdk.hasActiveScenario())) {
 }
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+string sessionId = await stp.ConnectAndRegisterAsync(
+    appName, machineId: machineId, session: session, secondsToRetry: 10);
+
+if (!await stp.HasActiveScenarioAsync())
+    await stp.CreateNewScenarioAsync(appName);
+else
+    Console.WriteLine("Active scenario found — Join or Sync to display content");
+```
+
+</TabItem>
+</Tabs>
+
 ## Roles and TOs within Sessions
 
 Roles and TO selection are per-app-instance, not per-session:
@@ -73,6 +116,8 @@ Roles and TO selection are per-app-instance, not per-session:
 - TOs loaded by any client are available to all clients in the session, but only become active when explicitly selected by each instance
 
 ## MachineId in Browser Apps
+
+This section is about the JavaScript SDK. A .NET app gets a stable machine id by default.
 
 `machineId` is intended to represent a shared ID for all apps on a particular machine (useful for pairing with external speech recognizers). Since JavaScript has no hardware access, you can inject it via querystring:
 
@@ -87,4 +132,6 @@ If `machineId` is not provided, STP assigns a random unique ID.
 
 :::info Source & Samples
 Full sessions sample: [sketch-thru-plan-sdk-js/samples/session](https://github.com/hyssostech/sketch-thru-plan-sdk-js/tree/main/samples/session)
+
+.NET: [sketch-thru-plan-sdk-net/samples/SessionSample](https://github.com/hyssostech/sketch-thru-plan-sdk-net/tree/main/samples/SessionSample)
 :::

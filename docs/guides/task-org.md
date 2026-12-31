@@ -1,8 +1,13 @@
 ---
+mdx:
+  format: mdx
 id: task-org
 title: Task Org / ORBAT
 sidebar_position: 3
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Task Org / ORBAT
 
@@ -39,7 +44,10 @@ Multiple TOs can be loaded; one is selected as *active* (its unit language is wh
 
 ## Loading a TO
 
-Use `importTaskOrgContent()` to load TO content, then `setDefaultTaskOrg()` to activate it:
+Use `importTaskOrgContent()` to load TO content, then `setDefaultTaskOrg()` to activate it (.NET: `ImportTaskOrgContentAsync()` and `SetDefaultTaskOrgAsync()`):
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 // Load from stored content (typically retrieved from persistent storage)
@@ -49,18 +57,51 @@ let toPoid = await stpsdk.importTaskOrgContent(content);
 await stpsdk.setDefaultTaskOrg(toPoid);
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+// Load from stored content (typically retrieved from persistent storage)
+string toPoid = await stp.ImportTaskOrgContentAsync(content);
+
+// Set as the default (triggers language model generation)
+await stp.SetDefaultTaskOrgAsync(toPoid);
+```
+
+</TabItem>
+</Tabs>
+
 ## Saving a TO
 
-Retrieve TO content for persistence with `getTaskOrgContent()`:
+Retrieve TO content for persistence with `getTaskOrgContent()` (.NET: `GetTaskOrgContentAsync()`):
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 let toContent = await stpsdk.getTaskOrgContent(toPoid);
 // Save toContent to persistent storage
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+Needs HyssosTech.Sdk.STP 0.6.1 or later: in 0.6.0 this method throws on real content.
+
+```csharp
+string toContent = await stp.GetTaskOrgContentAsync(toPoid, CancellationToken.None);
+// Save toContent to persistent storage
+```
+
+</TabItem>
+</Tabs>
+
 ## Handling TO Switch Events
 
-The `onTaskOrgSwitched` event fires whenever the active TO changes:
+The `onTaskOrgSwitched` (.NET: `OnTaskOrgSwitched`) event fires whenever the active TO changes:
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.onTaskOrgSwitched = (taskOrg) => {
@@ -72,6 +113,22 @@ stpsdk.onTaskOrgSwitched = (taskOrg) => {
 };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnTaskOrgSwitched += taskOrg =>
+{
+    if (taskOrg != null)
+        Console.WriteLine($"Active TO: {taskOrg.Name} {taskOrg.Affiliation}");
+    else
+        Console.WriteLine("TO was reset (no active TO)");
+};
+```
+
+</TabItem>
+</Tabs>
+
 :::info
 When a TO is reset (e.g., switching to a role with no matching TO), the `taskOrg` parameter is `null`.
 :::
@@ -82,13 +139,31 @@ Subscribe to these events before connecting:
 
 ### Task Org events
 
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
+
 ```javascript
 stpsdk.onTaskOrgAdded = (taskOrg, isUndo) => { /* ... */ };
 stpsdk.onTaskOrgModified = (poid, taskOrg, isUndo) => { /* ... */ };
 stpsdk.onTaskOrgDeleted = (poid, isUndo) => { /* ... */ };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnTaskOrgAdded += (poid, taskOrg, isUndo) => { /* ... */ };
+stp.OnTaskOrgModified += (poid, taskOrg, isUndo) => { /* ... */ };
+stp.OnTaskOrgDeleted += (poid, isUndo) => { /* ... */ };
+```
+
+</TabItem>
+</Tabs>
+
 ### Task Org Unit events
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.onTaskOrgUnitAdded = (toUnit, isUndo) => { /* ... */ };
@@ -96,7 +171,22 @@ stpsdk.onTaskOrgUnitModified = (poid, toUnit, isUndo) => { /* ... */ };
 stpsdk.onTaskOrgUnitDeleted = (poid, isUndo) => { /* ... */ };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnTaskOrgUnitAdded += (poid, toUnit, isUndo) => { /* ... */ };
+stp.OnTaskOrgUnitModified += (poid, toUnit, isUndo) => { /* ... */ };
+stp.OnTaskOrgUnitDeleted += (poid, isUndo) => { /* ... */ };
+```
+
+</TabItem>
+</Tabs>
+
 ### Task Org Relationship events
+
+<Tabs groupId="sdk">
+<TabItem value="js" label="JavaScript">
 
 ```javascript
 stpsdk.onTaskOrgRelationshipAdded = (toRel, isUndo) => { /* ... */ };
@@ -104,7 +194,22 @@ stpsdk.onTaskOrgRelationshipModified = (poid, toRel, isUndo) => { /* ... */ };
 stpsdk.onTaskOrgRelationshipDeleted = (poid, isUndo) => { /* ... */ };
 ```
 
+</TabItem>
+<TabItem value="cs" label="C#">
+
+```csharp
+stp.OnTaskOrgRelationshipAdded += (poid, toRel, isUndo) => { /* ... */ };
+stp.OnTaskOrgRelationshipModified += (poid, toRel, isUndo) => { /* ... */ };
+stp.OnTaskOrgRelationshipDeleted += (poid, isUndo) => { /* ... */ };
+```
+
+</TabItem>
+</Tabs>
+
 ## Types
+
+The tables use the JavaScript names. .NET properties are PascalCase (`ParentTO`
+stays `ParentTO`), and `fsTYPE` is `Type`.
 
 ### StpTaskOrg
 
@@ -158,6 +263,8 @@ Plus all standard `StpSymbol` properties (`sidc`, `affiliation`, `echelon`, `des
 
 ## Programmatic TO Manipulation
 
+The .NET methods have the same names in PascalCase (`AddTaskOrg`, `UpdateTaskOrgUnit`, ...).
+
 | Method | Description |
 |--------|-------------|
 | `addTaskOrg(taskOrg)` | Add a new TO to the scenario |
@@ -178,4 +285,6 @@ Update your UI only in response to STP events, not immediately on user action, t
 
 :::info Source & Samples
 Full Task Org sample: [sketch-thru-plan-sdk-js/samples/to](https://github.com/hyssostech/sketch-thru-plan-sdk-js/tree/main/samples/to)
+
+.NET: [sketch-thru-plan-sdk-net/samples/TaskOrgSample](https://github.com/hyssostech/sketch-thru-plan-sdk-net/tree/main/samples/TaskOrgSample)
 :::

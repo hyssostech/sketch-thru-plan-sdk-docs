@@ -161,7 +161,7 @@ After any interruption:
 1. **Discard local state built from events.** You cannot tell which events you
    missed.
 2. **Replay the current state.** `joinScenarioSession()` replays the session
-   content to your client only (see [Event ordering](./events-and-ordering.md#after-joinscenariosession)
+   content to your client only (.NET: `JoinScenarioSessionAsync()`) (see [Event ordering](./events-and-ordering.md#after-joinscenariosession)
    for what it includes and skips). Alternatively, take a snapshot with
    `getScenarioContent()`.
 3. **Re-check unconfirmed commands.** A fire-and-forget call (`addSymbol`,

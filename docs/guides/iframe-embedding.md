@@ -6,6 +6,9 @@ sidebar_position: 9
 
 # iFrame Embedding
 
+JavaScript SDK only: this is about web apps in a browser. A .NET app is not
+embedded this way.
+
 An STP-enabled app can be embedded in an iFrame, in addition to using the SDK directly. This is useful for integrating STP into existing portals or CMS pages.
 
 ## Basic Usage

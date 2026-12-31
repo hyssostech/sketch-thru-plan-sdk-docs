@@ -6,6 +6,8 @@ sidebar_position: 4
 
 # Rendering Plugins
 
+**SDKs: the renderer plugins are JavaScript only. The .NET SDK draws symbols itself; see [.NET SDK](#net-sdk).**
+
 Renderers convert STP symbols into visual representations — GeoJSON features with optional SVG icons for map display. Two implementations are provided:
 
 ## Available Renderers
@@ -19,6 +21,8 @@ Combines Spatial Illusions **milsymbol** for single-point SVG icons with the leg
 Uses Mission Command's modern TypeScript **WebRenderer** for MIL-STD-2525D and 2525E multipoint symbols. Points are returned as GeoJSON without SVG overlays.
 
 ## IStpRenderer Interface
+
+JavaScript SDK only (this section and **Usage**).
 
 All renderers implement a common contract so clients can swap implementations transparently.
 
@@ -52,7 +56,31 @@ const gj = new MilsymTsRenderer(symbol).asGeoJSON();
 map.addFeature(gj);
 ```
 
+## .NET SDK
+
+The .NET SDK has no renderer interface and no GeoJSON output. `StpSymbol` has
+methods for drawing:
+
+```csharp
+// Single-point icon (Windows only)
+System.Drawing.Image image = symbol.Bitmap(100, 100);
+
+// Single-point icon as SVG text (any platform)
+string svg = symbol.CompositeSvg(100, 100);
+
+// Multipoint graphics: anchor points simplified to a polyline
+List<LatLon> line = symbol.GetLinearSymbolCoords();
+```
+
+`Bitmap` and `CompositeSvg` use the JMSML SVG files that STP installs under
+`C:\ProgramData\STP\JMS\SVG`. On another machine, set the static
+`StpRecognizer.JMSSVGPath`. See the
+[simple map plugin](https://github.com/hyssostech/sketch-thru-plan-sdk-net/tree/main/plugins/Mapping/SimpleMapPlugin), which renders
+with these methods.
+
 ## Behavioral Notes
+
+These notes are about the JavaScript renderers.
 
 - **Error handling**: renderers throw when the symbol lacks sufficient location data (coords and centroid)
 - **Bounds**: some renderers accept map bounds at construction time for label placement and geometry segmentation
@@ -92,6 +120,8 @@ Map these properties to your renderer's inputs:
 | `candidatePoids` | IDs of intersected symbols |
 
 ## Building a Custom Renderer
+
+JavaScript SDK only.
 
 1. Implement `asGeoJSON()` returning valid GeoJSON with `[lon, lat]` coordinate order
 2. Optionally implement `asSVG()` for single-point icon generation
