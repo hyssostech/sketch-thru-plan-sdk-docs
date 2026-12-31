@@ -334,7 +334,7 @@ curl http://localhost:9500/api/mgmt/status
 Server Core has no `TaskRecognizer`. The same information, with live logs, is
 in the management console at `http://localhost:9500/`.
 
-### Connect from an SDK
+### Connect from an SDK {#connect-from-the-javascript-sdk}
 
 This is the check that matters: it connects the way your app will. The
 JavaScript version runs in Node.js 22 or later, which has a built-in WebSocket.

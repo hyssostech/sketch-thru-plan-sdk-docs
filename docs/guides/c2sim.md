@@ -75,7 +75,7 @@ var c2simOptions = new Dictionary<string, object>
 
 ### StpC2SIMOptions
 
-The option names below are the keys on the wire. HyssosTech.Sdk.STP 0.7.0 or
+The option names below are the keys on the wire. .NET SDK 0.7.0 or
 later also has a typed `StpC2SIMOptions` class, a dictionary with a property per
 option (`RestUrl`, `StompUrl`, `PhaseDuration`, ...).
 
@@ -162,7 +162,7 @@ await c2simProxy.importInitializationFromC2SIMServer();
 </TabItem>
 <TabItem value="cs" label="C#">
 
-`PullC2SIMInitializationContentAsync` needs HyssosTech.Sdk.STP 0.7.0 or later.
+`PullC2SIMInitializationContentAsync` needs .NET SDK 0.7.0 or later.
 
 ```csharp
 if (!await stp.HasActiveScenarioAsync())

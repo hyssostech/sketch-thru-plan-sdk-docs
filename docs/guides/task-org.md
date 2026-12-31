@@ -86,7 +86,7 @@ let toContent = await stpsdk.getTaskOrgContent(toPoid);
 </TabItem>
 <TabItem value="cs" label="C#">
 
-Needs HyssosTech.Sdk.STP 0.6.1 or later: in 0.6.0 this method throws on real content.
+Needs .NET SDK 0.7.0 or later: in 0.6.0 this method throws on real content.
 
 ```csharp
 string toContent = await stp.GetTaskOrgContentAsync(toPoid, CancellationToken.None);

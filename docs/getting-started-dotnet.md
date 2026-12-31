@@ -98,7 +98,7 @@ connect. Pass `exitAppIfNoConnection: false` to get `null` back instead.
 
 ## Known limitations
 
-Fixed in HyssosTech.Sdk.STP 0.6.1. Until it is on NuGet, 0.6.0 is affected:
+Fixed in .NET SDK 0.7.0. Until it is on NuGet, 0.6.0 is affected:
 
 - **`OnNewScenario`, `OnInkProcessed` and `OnSpeechDiscarded` are not raised**
   when connected through the engine's WebSockets bridge. The engine sends these
@@ -112,7 +112,7 @@ Fixed in HyssosTech.Sdk.STP 0.6.1. Until it is on NuGet, 0.6.0 is affected:
   `content`; the engine reads an `objects` array. With 0.6.0, use the overloads
   that take object-set text.
 - **`GetCoaContentAsync` and `GetTaskOrgContentAsync` throw
-  `JsonReaderException`** on the object-set text STP returns. 0.6.1 returns the
+  `JsonReaderException`** on the object-set text STP returns. 0.7.0 returns the
   text as a `string`. See [Courses of action (COAs)](./guides/coas.md#saving-getcoacontent).
 - **There are no `SetCoaTaskOrgAsync` / `ResetCoaTaskOrgAsync` methods** in
   0.6.0. Use `SetDefaultTaskOrgAsync` / `ResetDefaultTaskOrgAsync`, which cover

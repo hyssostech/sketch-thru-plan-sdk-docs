@@ -43,7 +43,7 @@ var stp = new StpRecognizer(connector);
 Custom connectors (e.g., REST-based, or backed by a message queue) must implement the `IStpConnector` interface. The two SDKs have different
 shapes of it; the C# tab shows a class that implements the .NET one. Implement
 `IStpExtendedConnector` as well if your connector can send a user name or a
-per-call timeout.
+per-call timeout (`IStpExtendedConnector` needs .NET SDK 0.7.0 or later).
 
 <Tabs groupId="sdk">
 <TabItem value="js" label="JavaScript">

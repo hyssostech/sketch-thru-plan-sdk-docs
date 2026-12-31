@@ -35,7 +35,7 @@ wss://stp.hyssos.com/ws/98761234
 
 Instances connecting with the same suffix share a session. IDs are arbitrary alphanumeric sequences.
 
-### 2. `connect()` / `ConnectAndRegisterAsync()` parameter
+### 2. `connect()` / `ConnectAndRegisterAsync()` parameter {#2-connect-parameter}
 
 <Tabs groupId="sdk">
 <TabItem value="js" label="JavaScript">

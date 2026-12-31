@@ -117,7 +117,7 @@ export enum StpRole {
 </TabItem>
 <TabItem value="cs" label="C#">
 
-`StpRole` needs HyssosTech.Sdk.STP 0.7.0 or later; earlier versions take the same strings.
+`StpRole` needs .NET SDK 0.7.0 or later; earlier versions take the same strings.
 
 ```csharp
 // StpRole is a static class of string constants:

@@ -24,7 +24,7 @@ dotnet add package HyssosTech.Sdk.STP
 The [.NET quickstart](./getting-started-dotnet.md) continues from here. The rest
 of this page is for the JavaScript SDK, except where it says otherwise.
 
-## npm (JavaScript)
+## npm (JavaScript) {#npm}
 
 ```bash
 npm install --save sketch-thru-plan-sdk
@@ -55,7 +55,7 @@ When used in vanilla JavaScript, access types via the `StpSDK` global:
 const stpsdk = new StpSDK.StpRecognizer(stpconn);
 ```
 
-### TypeScript / ES Modules, and C#
+### TypeScript / ES Modules, and C# {#typescript--es-modules}
 
 Import the full namespace:
 

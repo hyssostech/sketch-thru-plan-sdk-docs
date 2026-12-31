@@ -42,7 +42,7 @@ The SDK and samples rely on three categories of configuration:
 2. **Speech**: the service subscription key, region, recognition language, and optional custom endpoint
 3. **STP Engine**: the WebSocket endpoint for the STP Engine (hostname and port, or a reverse-proxy URL)
 
-### Provide via querystring (JavaScript)
+### Provide via querystring (JavaScript) {#provide-via-querystring}
 
 A .NET app has no querystring: it reads these values from its own settings, for
 example `appsettings.json`, as the
